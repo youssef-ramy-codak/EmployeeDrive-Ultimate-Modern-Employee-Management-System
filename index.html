@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmployeeDrive Ultimate | مدير الموظفين الفخم</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- مكتبة Excel لضمان تنظيم الملفات 100% -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <!-- خلفية متحركة فخمة -->
+    <div class="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <!-- الجنب (Sidebar) -->
+    <aside class="sidebar" id="mainSidebar">
+      <button class="new-btn" id="newProjectBtn">
+        <span>+</span>
+        <span data-i18n="newBtn">قائمة جديدة</span>
+      </button>
+
+      <div class="history-label" data-i18n="historyLabel">سجل أعمالك</div>
+      <div class="history-list" id="projectsGrid">
+        <!-- الملفات المحفوظة -->
+      </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+      <header class="face-header">
+        <div class="header-control-stack">
+          <button class="ctrl-btn" id="sidebarToggle" title="فتح/إغلاق القائمة">☰</button>
+          <button class="ctrl-btn lang-btn" id="langToggle" title="تغيير اللغة">EN</button>
+          <select class="ctrl-btn curr-btn" id="currencySelector">
+            <option value="SAR">ر.س</option>
+            <option value="USD">$</option>
+            <option value="EGP">ج.م</option>
+            <option value="EUR">€</option>
+          </select>
+        </div>
+        <div class="face-circle">
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="32"
+              cy="32"
+              r="28"
+              stroke="url(#face-grad)"
+              stroke-width="3"
+            />
+            <circle cx="22" cy="24" r="3.5" fill="var(--primary)" />
+            <circle cx="42" cy="24" r="3.5" fill="var(--primary)" />
+            <path
+              d="M20 42C20 42 24 50 32 50C40 50 44 42 44 42"
+              stroke="var(--primary)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <defs>
+              <linearGradient
+                id="face-grad"
+                x1="0"
+                y1="0"
+                x2="64"
+                y2="64"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="var(--primary)" />
+                <stop offset="1" stop-color="#3b82f6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="header-title">
+          Employee<span style="color: var(--primary)">Drive</span>
+        </h1>
+        <p id="dashClock" style="font-weight: 500; opacity: 0.7"></p>
+      </header>
+
+      <div class="glass-panel">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+          "
+        >
+          <input
+            type="text"
+            id="listTitle"
+            class="list-title-input"
+            value="مسودة عمل رقم 1"
+          />
+          <div
+            id="lastSaveText"
+            style="font-size: 0.8rem; color: var(--text-dim)"
+          >
+            غير محفوظ حالياً
+          </div>
+        </div>
+
+        <!-- هيدر الجدول -->
+        <div class="table-row-styled header-row">
+          <div data-i18n="colNum">العدد</div>
+          <div data-i18n="colName">الاسم الثلاثي</div>
+          <div data-i18n="colAge">العمر</div>
+          <div data-i18n="colDept">القسم</div>
+          <div data-i18n="colStatus">الحالة</div>
+          <div data-i18n="colHours">الساعات</div>
+          <div data-i18n="colPhone">الهاتف</div>
+          <div data-i18n="colSalary">الراتب</div>
+          <div data-i18n="colAction">إلغاء</div>
+        </div>
+
+        <div
+          id="fieldsList"
+          style="display: flex; flex-direction: column; gap: 5px"
+        >
+          <!-- السطور -->
+        </div>
+
+        <!-- ملخص السجل (Stats Widget) -->
+        <div
+          id="statsSummary"
+          style="
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+          "
+        >
+          <div style="text-align: center">
+            <span
+              style="display: block; font-size: 0.7rem; color: var(--text-dim)"
+              data-i18n="totalEmp"
+              >إجمالي الموظفين</span
+            >
+            <span
+              id="statCount"
+              style="font-size: 1.2rem; font-weight: 900; color: var(--primary)"
+              >0</span
+            >
+          </div>
+          <div style="width: 1px; background: var(--glass-border)"></div>
+          <div style="text-align: center">
+            <span
+              style="display: block; font-size: 0.7rem; color: var(--text-dim)"
+              data-i18n="totalSal"
+              >إجمالي الرواتب</span
+            >
+            <span
+              id="statSalary"
+              style="
+                font-size: 1.2rem;
+                font-weight: 900;
+                color: var(--secondary);
+              "
+              >0</span
+            >
+          </div>
+        </div>
+
+        <button
+          class="new-btn"
+          style="
+            width: 100%;
+            margin-top: 20px;
+            background: rgba(124, 58, 237, 0.05);
+            border: 2px dashed var(--primary);
+            color: var(--primary);
+          "
+          id="addRowBtn"
+          data-i18n="addRowBtn"
+        >
+          + إضافة موظف جديد للسجل
+        </button>
+      </div>
+
+      <div class="action-grid">
+        <button
+          class="btn-premium btn-view-pro"
+          id="previewBtn"
+          data-i18n="btnPreview"
+        >
+          ✨ عرض القائمة السحرية
+        </button>
+        <button
+          class="btn-premium btn-save-pro"
+          id="saveProjectBtn"
+          data-i18n="btnSave"
+        >
+          💾 حفظ السجل في الذاكرة
+        </button>
+        <button
+          class="btn-premium btn-clear-pro"
+          id="clearBtn"
+          data-i18n="btnClear"
+        >
+          🗑️ مسح جميع السطور
+        </button>
+      </div>
+    </main>
+
+    <!-- مودال النتائج المستقبلي -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-content-pro">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+          "
+        >
+          <h2
+            style="font-size: 2.2rem; font-weight: 900"
+            data-i18n="modalTitle"
+          >
+            ملخص البيانات
+          </h2>
+          <button class="modal-close" id="closeModalBtn">
+            <span data-i18n="btnClose">إغلاق النافذة</span>
+            <span>✕</span>
+          </button>
+        </div>
+
+        <div style="max-height: 50vh; overflow-y: auto">
+          <table class="styled-table-res">
+            <thead>
+              <tr class="header-row-res">
+                <th data-i18n="colName">الاسم الكامل</th>
+                <th data-i18n="colAge">العمر</th>
+                <th data-i18n="colDept">القسم</th>
+                <th data-i18n="colStatus">الحالة</th>
+                <th data-i18n="colHours">الساعات</th>
+                <th data-i18n="colPhone">الهاتف</th>
+                <th data-i18n="colSalary">الراتب</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+        </div>
+
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 40px;
+          "
+        >
+          <button class="btn-premium btn-save-pro" id="exportExcelBtn">
+            📊 تصدير Excel (XLSX)
+          </button>
+          <button
+            class="btn-premium btn-view-pro"
+            id="exportCSVBtn"
+            style="background: #3b82f6"
+          >
+            📄 تصدير CSV منظم
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
